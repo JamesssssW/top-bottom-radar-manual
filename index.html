@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="zh-HK" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>頂底雷達 WaveTrend 雙模式分級版｜富途牛牛互動說明書與實戰指南</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307090c'/%3E%3Cpath d='M4 22 C9 22, 11 9, 16 9 C21 9, 23 23, 28 14' fill='none' stroke='%2300e5ff' stroke-width='2.8' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='9' r='2.5' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <style>
+    /* =====================================================================
+       頂底雷達 WaveTrend Design System — Institutional Quant Desk
+       ===================================================================== */
+    :root {
+      --font-sans: 'PingFang HK', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --text-h2: 1.1875rem;
+      --text-body: 0.9375rem;
+      --text-sm: 0.8125rem;
+
+      --bg: #07090c;
+      --surface: #0d1117;
+      --surface-alt: #121822;
+      --surface-hover: #171f2c;
+      --border: rgba(226, 232, 240, 0.11);
+      --border-strong: rgba(226, 232, 240, 0.22);
+      --fg: #f3f5f7;
+      --muted: #9aa5b4;
+
+      /* Indicator Signature Palette */
+      --cyan: #00e5ff;
+      --cyan-soft: rgba(0, 229, 255, 0.12);
+      --magenta: #f43f8e;
+      --magenta-soft: rgba(244, 63, 142, 0.12);
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.14);
+      --bull: #00c878;
+      --bull-soft: rgba(0, 200, 120, 0.11);
+      --bear: #f43f5e;
+      --bear-soft: rgba(244, 63, 94, 0.11);
+      --purple: #c084fc;
+      --code-bg: #090d13;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html.light {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-alt: #eef2f6;
+      --surface-hover: #e5ebf1;
+      --border: rgba(15, 23, 42, 0.11);
+      --border-strong: rgba(15, 23, 42, 0.22);
+      --fg: #0f172a;
+      --muted: #475569;
+
+      --cyan: #0284c7;
+      --cyan-soft: rgba(2, 132, 199, 0.10);
+      --magenta: #db2777;
+      --magenta-soft: rgba(219, 39, 119, 0.10);
+      --gold: #b45309;
+      --gold-soft: rgba(180, 83, 9, 0.11);
+      --bull: #059669;
+      --bull-soft: rgba(5, 150, 105, 0.10);
+      --bear: #dc2626;
+      --bear-soft: rgba(220, 38, 38, 0.09);
+      --purple: #7c3aed;
+      --code-bg: #f8fafc;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      line-height: 1.65;
+      background-color: var(--bg);
+      color: var(--fg);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out);
+    }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* ==================== STICKY TOP NAV ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: color-mix(in srgb, var(--bg) 90%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 20px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      font-size: 1rem;
+      white-space: nowrap;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--gold));
+      box-shadow: 0 0 10px var(--cyan);
+    }
+    .brand-tag {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      border: 1px solid color-mix(in srgb, var(--cyan) 30%, transparent);
+      font-weight: 600;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 6px 0;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 160ms var(--ease-out);
+    }
+    .nav-btn:hover { color: var(--fg); background: var(--surface-alt); }
+    .nav-btn.active {
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      border-color: color-mix(in srgb, var(--cyan) 35%, transparent);
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 150ms var(--ease-out);
+    }
+    .icon-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+
+    /* ==================== LAYOUT ==================== */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .hero {
+      padding: 24px 28px;
+      border-radius: 16px;
+      background:
+        radial-gradient(900px 260px at 85% -20%, color-mix(in srgb, var(--cyan) 14%, transparent), transparent 65%),
+        radial-gradient(600px 220px at 10% 120%, color-mix(in srgb, var(--magenta) 10%, transparent), transparent 65%),
+        var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--text-sm);
+      color: var(--cyan);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.45rem, 2.6vw, 2.05rem);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      max-width: 820px;
+    }
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--text-sm);
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--fg);
+    }
+    .pill.cyan { border-color: color-mix(in srgb, var(--cyan) 40%, transparent); color: var(--cyan); background: var(--cyan-soft); }
+    .pill.gold { border-color: color-mix(in srgb, var(--gold) 45%, transparent); color: var(--gold); background: var(--gold-soft); }
+    .pill.magenta { border-color: color-mix(in srgb, var(--magenta) 40%, transparent); color: var(--magenta); background: var(--magenta-soft); }
+
+    /* ==================== CARDS & GRIDS ==================== */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+    }
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 0 0 14px;
+    }
+    .panel-title h2 {
+      margin: 0;
+      font-size: var(--text-h2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 960px) {
+      .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .hero { padding: 18px; }
+      .panel { padding: 16px; }
+    }
+
+    .card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p { margin: 0; color: var(--muted); font-size: var(--text-sm); }
+    .card ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: var(--text-sm); }
+    .card li { margin-bottom: 5px; }
+    .card li strong { color: var(--fg); }
+
+    /* ==================== CANVAS SIMULATOR ==================== */
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .btn-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 140ms var(--ease-out);
+    }
+    .ctrl-btn:hover { color: var(--fg); border-color: var(--border-strong); }
+    .ctrl-btn.active {
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      border-color: color-mix(in srgb, var(--cyan) 45%, transparent);
+    }
+    .ctrl-btn.active-gold {
+      color: var(--gold);
+      background: var(--gold-soft);
+      border-color: color-mix(in srgb, var(--gold) 45%, transparent);
+    }
+    .ctrl-btn.active-bull {
+      color: var(--bull);
+      background: var(--bull-soft);
+      border-color: color-mix(in srgb, var(--bull) 45%, transparent);
+    }
+
+    .hud-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-size: var(--text-sm);
+    }
+    .hud-items { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .hud-kv span.k { color: var(--muted); margin-right: 4px; }
+    .hud-kv span.v { font-weight: 700; }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--code-bg);
+    }
+    canvas#radarCanvas {
+      display: block;
+      width: 100%;
+      height: 520px;
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+    @media (max-width: 680px) {
+      canvas#radarCanvas { height: 430px; }
+    }
+
+    .replay-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .replay-bar input[type="range"] {
+      flex: 1;
+      min-width: 180px;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+    .scenario-note {
+      margin-top: 12px;
+      padding: 12px 15px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--cyan);
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+    .scenario-note strong { color: var(--fg); }
+
+    /* ==================== TABLES ==================== */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-sm);
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: var(--surface-alt);
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* ==================== BADGES & CALLOUTS ==================== */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-gold { background: var(--gold-soft); color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); }
+    .badge-cyan { background: var(--cyan-soft); color: var(--cyan); border: 1px solid color-mix(in srgb, var(--cyan) 35%, transparent); }
+    .badge-magenta { background: var(--magenta-soft); color: var(--magenta); border: 1px solid color-mix(in srgb, var(--magenta) 35%, transparent); }
+    .badge-bull { background: var(--bull-soft); color: var(--bull); border: 1px solid color-mix(in srgb, var(--bull) 35%, transparent); }
+    .badge-bear { background: var(--bear-soft); color: var(--bear); border: 1px solid color-mix(in srgb, var(--bear) 35%, transparent); }
+
+    .callout {
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: var(--text-sm);
+      margin-top: 12px;
+    }
+    .callout.warn {
+      border-color: color-mix(in srgb, var(--gold) 40%, transparent);
+      background: var(--gold-soft);
+    }
+    .callout.danger {
+      border-color: color-mix(in srgb, var(--bear) 40%, transparent);
+      background: var(--bear-soft);
+    }
+
+    /* ==================== CHECKLIST SCORER ==================== */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: all 140ms var(--ease-out);
+      user-select: none;
+    }
+    .check-item:hover { border-color: var(--border-strong); }
+    .check-item.checked {
+      border-color: color-mix(in srgb, var(--bull) 45%, transparent);
+      background: var(--bull-soft);
+    }
+    .check-item input {
+      margin-top: 3px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--bull);
+      cursor: pointer;
+    }
+    .score-box {
+      padding: 18px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--code-bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .score-num {
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    /* ==================== FORMULA / CODE BLOCK ==================== */
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    pre.code-block {
+      margin: 0;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: var(--code-bg);
+      border: 1px solid var(--border-strong);
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: var(--fg);
+      white-space: pre;
+    }
+    .copy-btn {
+      appearance: none;
+      border: 1px solid color-mix(in srgb, var(--cyan) 45%, transparent);
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 150ms var(--ease-out);
+    }
+    .copy-btn:hover { background: var(--cyan); color: #04131c; }
+    .copy-btn.copied { background: var(--bull); color: #04131c; border-color: var(--bull); }
+
+    .formula-box {
+      padding: 12px 15px;
+      border-radius: 10px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--cyan);
+      margin-top: 10px;
+      overflow-x: auto;
+    }
+
+    footer {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 20px 44px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: var(--text-sm);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- STICKY TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>頂底雷達 WaveTrend</span>
+        <span class="brand-tag mono">v2.0 雙模式分級版</span>
+      </div>
+      <nav class="nav-tabs" aria-label="說明書章節">
+        <button class="nav-btn active" data-tab="sim">01 互動實盤畫布</button>
+        <button class="nav-btn" data-tab="arch">02 引擎原理與參數</button>
+        <button class="nav-btn" data-tab="sop">03 實戰 SOP 與檢核</button>
+        <button class="nav-btn" data-tab="blind">04 5 大盲點避坑</button>
+        <button class="nav-btn" data-tab="code">05 富途安裝與代碼</button>
+      </nav>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeToggle" title="切換深／淺色主題">☀️ 淺色</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-eyebrow mono">FUTUBULL SUB-CHART INDICATOR · ZERO REPAINT · DUAL-MODE WAVETREND</div>
+      <h1>頂底雷達 WaveTrend 雙模式分級版 — 實戰說明書</h1>
+      <p>
+        專為富途牛牛設計的純價格動能反轉副圖系統。採用雙重 EMA 歸一化平滑 CCI（WaveTrend）核心，免受 CFD 及低成交量時段失真影響；結合非對稱基準線（<span class="mono">+85 / -100 / -115</span>）、極度超買黃尖（<span class="mono">≥ +110</span>）、20 期即時背離與 6 根 K 線防重疊冷卻，將雜訊壓至最低。
+      </p>
+      <div class="hero-pills">
+        <span class="pill cyan mono">M=1 波段 WT(10,14)</span>
+        <span class="pill cyan mono">M=2 短線 WT(9,9)</span>
+        <span class="pill gold">★S+ 共振訊號 + 金色光束</span>
+        <span class="pill magenta">A 級預警 + 黃尖過熱警示</span>
+        <span class="pill">無未來函數（收 K 確認）</span>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         TAB 1: 01 互動實盤畫布 (HTML5 CANVAS)
+         =============================================================== -->
+    <section id="tab-sim" class="tab-section">
+      <div class="panel">
+        <div class="panel-title">
+          <h2>01 互動實盤畫布（內置富途原版公式實時運算）</h2>
+          <div class="btn-group">
+            <button class="ctrl-btn active" id="btnMode1">M=1 日K／波段 WT(10,14)</button>
+            <button class="ctrl-btn" id="btnMode2">M=2 分鐘K／短線 WT(9,9)</button>
+          </div>
+        </div>
+
+        <div class="sim-toolbar">
+          <div class="btn-group" id="scenarioBtns">
+            <button class="ctrl-btn active-gold" data-sc="bull">情境 1：牛市回調（黃金買點）</button>
+            <button class="ctrl-btn" data-sc="top">情境 2：黃尖過熱＋頂背離逃生</button>
+            <button class="ctrl-btn" data-sc="crash">情境 3：單邊陰跌（接飛刀盲點）</button>
+            <button class="ctrl-btn" data-sc="chop">情境 4：窄幅磨盤（橫盤雜訊）</button>
+          </div>
+          <div class="btn-group" id="layerBtns">
+            <button class="ctrl-btn active-bull" data-layer="ema">EMA 21/50</button>
+            <button class="ctrl-btn" data-layer="boll">BOLL (20,2)</button>
+            <button class="ctrl-btn active-bull" data-layer="vol">VOL 成交量</button>
+          </div>
+        </div>
+
+        <!-- LIVE HUD -->
+        <div class="hud-strip mono" id="hudStrip">
+          <div class="hud-items">
+            <div class="hud-kv"><span class="k">K線</span><span class="v" id="hudBar">--</span></div>
+            <div class="hud-kv"><span class="k">開</span><span class="v" id="hudO">--</span></div>
+            <div class="hud-kv"><span class="k">高</span><span class="v" id="hudH">--</span></div>
+            <div class="hud-kv"><span class="k">低</span><span class="v" id="hudL">--</span></div>
+            <div class="hud-kv"><span class="k">收</span><span class="v" id="hudC">--</span></div>
+          </div>
+          <div class="hud-items">
+            <div class="hud-kv"><span class="k">RADAR</span><span class="v" id="hudRadar">--</span></div>
+            <div class="hud-kv"><span class="k">狀態</span><span class="v" id="hudState">--</span></div>
+            <div class="hud-kv"><span class="k">訊號</span><span class="v" id="hudSig">--</span></div>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="radarCanvas"></canvas>
+        </div>
+
+        <div class="replay-bar">
+          <button class="ctrl-btn active" id="playBtn">▶ 逐根重播</button>
+          <button class="ctrl-btn" id="resetReplayBtn">↺ 顯示全部</button>
+          <input type="range" id="replaySlider" min="25" max="110" value="110" />
+          <span class="mono" style="font-size: var(--text-sm); color: var(--muted);" id="replayLabel">顯示 110 / 110 根 K 線</span>
+        </div>
+
+        <div class="scenario-note" id="scenarioNote"></div>
+      </div>
+
+      <div class="grid-4">
+        <div class="card">
+          <h3><span class="badge badge-cyan">青線上升</span> <span class="badge badge-magenta">桃紅下降</span></h3>
+          <p>按相鄰 K 線斜率即時變色（<span class="mono">RADAR ≥ REF(RADAR,1)</span> 為青，否則桃紅），底層白線平滑銜接轉折位，一眼判讀動能方向。</p>
+        </div>
+        <div class="card">
+          <h3><span class="badge badge-gold">黃色頂尖 ≥ +110</span></h3>
+          <p>當曲線衝破 <span class="mono">+110</span> 時頂尖自動轉黃，代表短期情緒極度過熱，切忌追高，應收緊止損準備分段減倉。</p>
+        </div>
+        <div class="card">
+          <h3><span class="badge badge-cyan">A（底）</span> <span class="badge badge-magenta">A（頂）</span></h3>
+          <p>常規超買／超賣拐頭預警（底 <span class="mono">&lt; -92</span>、頂 <span class="mono">&gt; +85</span> 或 <span class="mono">&gt; +65</span> 頂背離），適合放入觀察名單或輕倉試單。</p>
+        </div>
+        <div class="card">
+          <h3><span class="badge badge-gold">★S+ 共振 ＋ 垂直黃線</span></h3>
+          <p>最高級別訊號：深插極值區（底 <span class="mono">&lt; -104</span>／頂 <span class="mono">&gt; +105</span>）兼收反轉 K 線，或極端區疊加 20 期背離，並帶 6 根 K 線去重冷卻。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         TAB 2: 02 引擎原理與參數拆解
+         =============================================================== -->
+    <section id="tab-arch" class="tab-section hidden">
+      <div class="panel">
+        <div class="panel-title">
+          <h2>02 純價格 WaveTrend 引擎架構</h2>
+          <span class="badge badge-cyan mono">無 MFI 依賴 · CFD / 期指 / 股票全兼容</span>
+        </div>
+        <p style="margin-top:0; color:var(--muted);">
+          傳統「CCI + RSI + MFI」混合公式在分鐘 K 線、開收盤爆量、或無真實成交量的指數 CFD 上容易失真（零成交甚至觸發 MFI=100 偏多 Bug）。本系統改以純價格 <strong>WaveTrend（全 EMA 化雙重平滑 CCI）</strong>為核心，具備極佳順滑度、1–2 根 K 線低滯後拐頭及收斂於 <span class="mono">[-125, +125]</span> 的穩定波形。
+        </p>
+
+        <div class="grid-3" style="margin-top:16px;">
+          <div class="card">
+            <h3>1. 典型價格與局部波動歸一化</h3>
+            <p>先取典型價 <span class="mono">AP = (H+L+C)/3</span>，計算其與指數均線 <span class="mono">ESA</span> 的偏離度，再除以局部平均絕對偏差 <span class="mono">0.015 × D</span>。</p>
+            <div class="formula-box">ESA = EMA(AP, N1)<br/>D = EMA(|AP - ESA|, N1)<br/>CI = (AP - ESA) / (0.015 * D)</div>
+          </div>
+          <div class="card">
+            <h3>2. 跳空限幅與二次 EMA 平滑</h3>
+            <p>將原始 <span class="mono">CI</span> 鎖在 <span class="mono">[-220, +220]</span> 防止業績大跳空把指標拉爆，再以第二次 EMA 平滑並乘縮放係數，令波峰穩定對齊基準線。</p>
+            <div class="formula-box">CI_C = MAX(-220, MIN(220, CI))<br/>RADAR = EMA(CI_C, N2) * SCALE</div>
+          </div>
+          <div class="card">
+            <h3>3. 拐頭確認＋20 期即時背離＋冷卻</h3>
+            <p>所有訊號必須等斜率正式反轉（<span class="mono">TURN_UP / TURN_DN</span>），再以 <span class="mono">FILTER(6)</span> 與 <span class="mono">COUNT(...,6)=0</span> 杜絕連環疊字。</p>
+            <div class="formula-box">BOT_SP = FILTER(RAW_SP, 6)<br/>BOT_A = FILTER(RAW_A &amp; NO_SP, 5)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <h2>雙模式參數對照（M=1 vs M=2）</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>項目</th>
+                <th>M = 1（波段穩健模式）</th>
+                <th>M = 2（分鐘 K 短線快反模式）</th>
+                <th>設計考量</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>建議週期</strong></td>
+                <td><span class="badge badge-cyan">日 K / 4H / 1H</span></td>
+                <td><span class="badge badge-gold">1m / 5m / 15m / 30m</span></td>
+                <td>按交易節奏一鍵切換，毋須手動調多組數值</td>
+              </tr>
+              <tr>
+                <td><strong>WaveTrend 參數</strong></td>
+                <td class="mono">N1=10, N2=14, ×1.38</td>
+                <td class="mono">N1=9, N2=9, ×1.28</td>
+                <td>M=2 縮短二次平滑，將急跌 V 轉拐頭延遲壓至 1 根 K 線</td>
+              </tr>
+              <tr>
+                <td><strong>基準線設定</strong></td>
+                <td class="mono">+85 / 0 / -100 / -115</td>
+                <td class="mono">+85 / 0 / -100 / -115</td>
+                <td>兩種模式振幅已校準一致，切換週期視覺無縫對接</td>
+              </tr>
+              <tr>
+                <td><strong>非對稱「頂淺底深」原因</strong></td>
+                <td colspan="2">股指與個股普遍「慢漲急跌」：頂部 <span class="mono">+85</span> 提早警戒、<span class="mono">+110</span> 黃尖過熱；底部刻意壓深至 <span class="mono">-100 / -115</span> 過濾下跌初期假底。</td>
+                <td>顯著減少下跌中繼過早抄底的機率</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <h2>訊號分級觸發條件矩陣</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>訊號／元素</th>
+                <th>觸發條件（全無未來函數）</th>
+                <th>冷卻去重</th>
+                <th>實戰定位</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-gold">黃尖（線體變黃）</span></td>
+                <td class="mono">RADAR ≥ 110</td>
+                <td>即時持續顯示</td>
+                <td>情緒過熱警示：勿追高，開始移動止盈</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-gold">頂部 ★S+</span></td>
+                <td>向下拐頭 <strong>且</strong>（前值 <span class="mono">&gt; 105</span> 兼收陰 <span class="mono">C&lt;O</span> <strong>或</strong> 前值 <span class="mono">&gt; 85</span> 兼 20 期頂背離）</td>
+                <td class="mono">FILTER(6)</td>
+                <td>高勝率見頂共振：主力減倉／順空位</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-magenta">頂部 A</span></td>
+                <td>向下拐頭 <strong>且</strong>（前值 <span class="mono">&gt; 85</span> <strong>或</strong> <span class="mono">&gt; 65</span> 頂背離），且 6 根內無頂部 <span class="mono">★S+</span></td>
+                <td class="mono">FILTER(5)</td>
+                <td>初步超買／動能背離預警</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-gold">底部 ★S+</span></td>
+                <td>向上拐頭 <strong>且</strong>（前值 <span class="mono">&lt; -104</span> 兼收陽 <span class="mono">C&gt;O</span> <strong>或</strong> 前值 <span class="mono">&lt; -92</span> 兼 20 期底背離）</td>
+                <td class="mono">FILTER(6)</td>
+                <td>高勝率抄底共振：配合支撐位主力上車</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-cyan">底部 A</span></td>
+                <td>向上拐頭 <strong>且</strong> 前值 <span class="mono">&lt; -92</span>，且 6 根內無底部 <span class="mono">★S+</span></td>
+                <td class="mono">FILTER(5)</td>
+                <td>初步超賣止跌預警，觀察或輕倉試單</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         TAB 3: 03 實戰 SOP 與黃金配搭
+         =============================================================== -->
+    <section id="tab-sop" class="tab-section hidden">
+      <div class="panel">
+        <div class="panel-title">
+          <h2>03 實戰 4 步標準作業流程（SOP）</h2>
+          <span class="badge badge-bull">核心原則：順大勢、逆小勢</span>
+        </div>
+        <div class="grid-4">
+          <div class="card">
+            <h3>Step 1｜主圖定多空方向</h3>
+            <p>先睇主圖均線（波段睇 <strong>EMA21 / EMA50</strong>，日內睇 <strong>VWAP</strong>）。雷達只負責「搵出入點」，絕不代替趨勢判斷。</p>
+          </div>
+          <div class="card">
+            <h3>Step 2｜只做順勢端訊號</h3>
+            <ul>
+              <li><strong>升勢</strong>：主力買底部 <span class="mono">A / ★S+</span>；頂部只減倉、不做空。</li>
+              <li><strong>跌勢</strong>：主力趁頂部減倉／做空；底部忌亂接飛刀。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Step 3｜位置＋量能二次確認</h3>
+            <p>檢查是否貼近<strong>關鍵支撐阻力／布林上下軌</strong>，以及有沒有<strong>放量長影線／反包 K</strong>，避開橫盤無空間雜訊。</p>
+          </div>
+          <div class="card">
+            <h3>Step 4｜等收 K ＋ 硬止損</h3>
+            <p>必須等該週期 <strong>K 線收盤確認</strong>。入場後止損設於訊號前 1–2 根 K 線極值外，跌穿即認錯離場。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-title">
+            <h2>雙週期時間框架配搭</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>交易風格</th>
+                  <th>大週期（定方向）</th>
+                  <th>操作週期（出手）</th>
+                  <th>模式</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>美股／港股波段</strong><br/><span style="color:var(--muted);">RKLB / HOOD / 藍籌</span></td>
+                  <td>日 K（或週 K 睇大位）</td>
+                  <td>日 K 直接做，或 1H / 4H 抓回調</td>
+                  <td><span class="badge badge-cyan mono">M = 1</span></td>
+                </tr>
+                <tr>
+                  <td><strong>日內當沖／期指</strong><br/><span style="color:var(--muted);">NAS100 / HK50 / NVDA</span></td>
+                  <td>15m 或 1H 睇大勢</td>
+                  <td>3m / 5m 抓轉折（1m 僅作微調）</td>
+                  <td>大 <span class="mono">M=1</span><br/>小 <span class="badge badge-gold mono">M = 2</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <h2>最強 3 類互補指標組合</h2>
+          </div>
+          <div class="card" style="margin-bottom:10px;">
+            <h3>1. 趨勢過濾：EMA 21 + EMA 50（日內換 VWAP）</h3>
+            <p>解決震盪指標最大死穴——防止單邊跌市連環接飛刀、升市過早摸頂做空。</p>
+          </div>
+          <div class="card" style="margin-bottom:10px;">
+            <h3>2. 空間過濾：BOLL (20, 2) ＋ 前高前低水平位</h3>
+            <p>布林帶收口極窄時無視 <span class="mono">A</span> 訊號；觸及上下軌或關鍵支撐疊加 <span class="mono">★S+</span> 勝率最高。</p>
+          </div>
+          <div class="card">
+            <h3>3. 成交量確認：VOL ＋ 20 期均量線</h3>
+            <p>彌補純價格指標盲點：<strong>支撐位＋放量反包＋★S+</strong> 代表恐慌盤洗淨，反轉最具持續性。</p>
+          </div>
+          <div class="callout warn">
+            ⚠️ <strong>配搭大忌：</strong>不要再疊加 RSI、KDJ、CCI、MACD 等同類震盪指標，同質共振會製造虛假安全感。
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE PRE-TRADE CHECKLIST -->
+      <div class="panel">
+        <div class="panel-title">
+          <h2>互動開倉 5 項檢核器（落單前 3 秒自查）</h2>
+          <button class="ctrl-btn" id="resetCheckBtn">重置勾選</button>
+        </div>
+        <div class="grid-2">
+          <div style="display:flex; flex-direction:column; gap:10px;" id="checklistItems">
+            <label class="check-item">
+              <input type="checkbox" data-pts="25" />
+              <div><strong>1. 順大週期趨勢（+25 分）</strong><div style="font-size:var(--text-sm); color:var(--muted);">做多時價在 EMA50／VWAP 上方（或出現大結構二次底背離）；做空則相反。</div></div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" data-pts="25" />
+              <div><strong>2. 關鍵結構位置／布林帶張口（+25 分）</strong><div style="font-size:var(--text-sm); color:var(--muted);">訊號位於前低／前高支撐阻力或布林上下軌，而非窄幅橫盤中間位。</div></div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" data-pts="20" />
+              <div><strong>3. 雷達出現 ★S+ 或明顯背離（+20 分）</strong><div style="font-size:var(--text-sm); color:var(--muted);">副圖正式亮出 <span class="mono">★S+</span>，或兩次低點／高點呈現明顯動能背離。</div></div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" data-pts="15" />
+              <div><strong>4. 成交量配合確認（+15 分）</strong><div style="font-size:var(--text-sm); color:var(--muted);">見底出現放量承接／長下影，或見頂出現放量滯漲陰線。</div></div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" data-pts="15" />
+              <div><strong>5. K 線已收盤且止損盈虧比 ≥ 2:1（+15 分）</strong><div style="font-size:var(--text-sm); color:var(--muted);">已確認收 K 不再閃動，並明確標好前低／前高止損線。</div></div>
+            </label>
+          </div>
+
+          <div class="score-box" id="scoreBox">
+            <div>
+              <div style="font-size:var(--text-sm); color:var(--muted); margin-bottom:6px;">開倉共振評分</div>
+              <div class="score-num mono" id="scoreVal" style="color:var(--muted);">0 / 100</div>
+              <div style="margin-top:10px; font-weight:700; font-size:1.05rem;" id="scoreVerdict">尚未檢核 — 請勾選符合的盤面條件</div>
+              <p style="margin:8px 0 0; font-size:var(--text-sm); color:var(--muted);" id="scoreAdvice">
+                實戰中寧願錯過無把握的訊號，也不要在逆勢、無支撐、未收盤的狀態下衝動入場。
+              </p>
+            </div>
+            <div style="border-top:1px solid var(--border); padding-top:12px; font-size:var(--text-sm); color:var(--muted);">
+              <div><strong style="color:var(--bull);">80–100 分：</strong>黃金共振，可按標準倉位執行</div>
+              <div><strong style="color:var(--gold);">55–79 分：</strong>條件尚可，宜減半輕倉試單並收緊止損</div>
+              <div><strong style="color:var(--bear);">&lt; 55 分：</strong>共振不足，堅決觀望不落單</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         TAB 4: 04 5 大核心盲點與避坑指南
+         =============================================================== -->
+    <section id="tab-blind" class="tab-section hidden">
+      <div class="panel">
+        <div class="panel-title">
+          <h2>04 5 大核心盲點與實戰避坑解法</h2>
+          <span class="badge badge-bear">必讀風控手冊</span>
+        </div>
+        <p style="margin-top:0; color:var(--muted);">
+          任何指標若只吹噓勝率、不講失效環境，最終都會令交易員在極端市況重傷。以下 5 點是本系統的真實數學邊界，請務必配合「互動畫布」的情境 3 與情境 4 一併理解：
+        </p>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="card">
+            <h3><span class="badge badge-bear">盲點 1</span> 單邊強勢行情鈍化（連環接飛刀／賣飛）</h3>
+            <p style="margin-bottom:8px;"><strong>成因：</strong>震盪指標本質假設均值回歸，面對業績暴雷陰跌或主升浪逼空時，每隔 6–8 根 K 線就會再次達標出訊號。</p>
+            <p><strong>避坑解法：</strong>嚴守主圖 <span class="mono">EMA21 / EMA50</span> 方向過濾；均線明顯向下擴散時，底部 <span class="mono">★S+</span> 一律只看不買，待首次反抽回踩出現<strong>第二次底背離</strong>才進場。</p>
+          </div>
+
+          <div class="card">
+            <h3><span class="badge badge-bear">盲點 2</span> 窄幅橫盤磨盤放大雜訊</h3>
+            <p style="margin-bottom:8px;"><strong>成因：</strong>WaveTrend 分母會隨近期波動縮小而變小，當股價窄幅橫盤 1–2 週，僅 2% 輕微波動就能令雷達衝過 <span class="mono">+85 / -100</span>。</p>
+            <p><strong>避坑解法：</strong>配搭布林帶 <span class="mono">BOLL(20,2)</span>，一旦通道收口走平、缺乏波幅空間，直接無視所有 <span class="mono">A</span> 訊號，等放量突破箱體再出手。</p>
+          </div>
+
+          <div class="card">
+            <h3><span class="badge badge-gold">盲點 3</span> FILTER(6) 冷卻靜音的雙刃劍</h3>
+            <p style="margin-bottom:8px;"><strong>成因：</strong>為了杜絕文字重疊，6 根 K 線內只印第一個 <span class="mono">★S+</span>；若第一次微彈提早觸發，後面 6 根內就算出現更深的真底也不會再印字。</p>
+            <p><strong>避坑解法：</strong>不要只盯文字標籤！冷卻期內要肉眼觀察曲線本身——如果線體再深插破前低後重新轉青，同樣具備高價值。</p>
+          </div>
+
+          <div class="card">
+            <h3><span class="badge badge-gold">盲點 4</span> 自動背離只掃描 20 根 K 線窗口</h3>
+            <p style="margin-bottom:8px;"><strong>成因：</strong>公式以 <span class="mono">LLV/HHV(..., 20)</span> 計算即時背離（零未來函數），但若大 W 底／M 頭兩腳相隔 35–60 根 K 線，不會自動觸發背離升級。</p>
+            <p><strong>避坑解法：</strong>習慣把圖表縮放至 3–6 個月視野，肉眼對比副圖前後兩座大波峰／波谷的高低落差，人工補捉大級別背離。</p>
+          </div>
+
+          <div class="card" style="grid-column: 1 / -1;">
+            <h3><span class="badge badge-gold">盲點 5</span> 無成交量維度 ＋ 跳空缺口假陽／假陰線</h3>
+            <p style="margin-bottom:8px;"><strong>成因：</strong>刻意移除 MFI 令其在 CFD／分鐘 K 穩定運作，但無法區分「放量洗盤」與「無量陰跌」；此外如美股盤前暴跌跳空 -8% 後收假陽線（<span class="mono">C&gt;O</span>，全日仍大跌），亦可能觸發底部 <span class="mono">★S+</span>。</p>
+            <p><strong>避坑解法：</strong>副圖永遠保留最基本的 <span class="mono">VOL</span>（成交量），並在業績日／重大消息跳空裂口日，等次日確認不再破裂口低點才入場。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         TAB 5: 05 富途安裝與一鍵複製代碼
+         =============================================================== -->
+    <section id="tab-code" class="tab-section hidden">
+      <div class="panel">
+        <div class="panel-title">
+          <h2>05 富途牛牛安裝步驟（桌面版 / 手機 App）</h2>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Step 1｜打開指標管理</h3>
+            <p>打開富途牛牛 K 線圖 → 右上角或底部點擊 <strong>「指標管理」</strong> → 點選 <strong>「新增指標」</strong>，類型選 <strong>「副圖指標」</strong>。</p>
+          </div>
+          <div class="card">
+            <h3>Step 2｜貼上公式並命名</h3>
+            <p>建議建立兩個獨立指標最順手：<br/>• <strong>頂底雷達_日線</strong>（複製 <span class="mono">M:=1</span> 版）<br/>• <strong>頂底雷達_分鐘</strong>（複製 <span class="mono">M:=2</span> 版）</p>
+          </div>
+          <div class="card">
+            <h3>Step 3｜若想單指標 ⚙️ 秒切換</h3>
+            <p>切換到下方「<strong>頂部參數表版</strong>」，並在編輯器上方「參數」欄新增：名稱 <span class="mono">M</span>、最小 <span class="mono">1</span>、最大 <span class="mono">2</span>、默認 <span class="mono">1</span>。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="code-header">
+          <div class="btn-group" id="codeVariantBtns">
+            <button class="ctrl-btn active" data-variant="m1">日線／波段即用版（M:=1）</button>
+            <button class="ctrl-btn" data-variant="m2">分鐘K／短線即用版（M:=2）</button>
+            <button class="ctrl-btn" data-variant="param">頂部參數欄切換版（需設參數 M）</button>
+          </div>
+          <button class="copy-btn" id="copyCodeBtn">📋 一鍵複製公式</button>
+        </div>
+        <pre class="code-block" id="formulaCode"></pre>
+        <div class="callout" style="margin-top:12px;">
+          💡 <strong>常見編譯報錯排解：</strong>若出現「<span class="mono">非法變量 M</span>」，代表你貼了「頂部參數欄版」但未在編輯器頂部參數表新增 <span class="mono">M</span>；直接改用「即用版（內含 <span class="mono">M:=1;</span>）」即可零設定編譯通過。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>頂底雷達 WaveTrend 雙模式分級版（富途牛牛）｜互動實戰說明書</div>
+    <div class="mono">純技術分析教育用途 · 投資涉及風險，嚴守紀律止損</div>
+  </footer>
+
+  <script>
+    /* =====================================================================
+       1. NAVIGATION & THEME
+       ===================================================================== */
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    function updateThemeBtn() {
+      const isLight = htmlEl.classList.contains('light');
+      themeToggle.textContent = isLight ? '🌙 深色' : '☀️ 淺色';
+    }
+    themeToggle.addEventListener('click', () => {
+      htmlEl.classList.toggle('light');
+      htmlEl.classList.toggle('dark');
+      updateThemeBtn();
+      drawChart();
+    });
+    updateThemeBtn();
+
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const tabSections = document.querySelectorAll('.tab-section');
+    navBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        navBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        tabSections.forEach(sec => sec.classList.toggle('hidden', sec.id !== 'tab-' + target));
+        if (target === 'sim') {
+          requestAnimationFrame(() => drawChart());
+        }
+      });
+    });
+
+    /* =====================================================================
+       2. EXACT FUTU WAVETREND FORMULA ENGINE IN JS
+       ===================================================================== */
+    function calcEMA(arr, period) {
+      const k = 2 / (period + 1);
+      const out = new Array(arr.length);
+      out[0] = arr[0];
+      for (let i = 1; i < arr.length; i++) {
+        out[i] = arr[i] * k + out[i - 1] * (1 - k);
+      }
+      return out;
+    }
+
+    function calcSMA(arr, period) {
+      const out = new Array(arr.length).fill(null);
+      let sum = 0;
+      for (let i = 0; i < arr.length; i++) {
+        sum += arr[i];
+        if (i >= period) sum -= arr[i - period];
+        if (i >= period - 1) out[i] = sum / period;
+      }
+      return out;
+    }
+
+    function calcBOLL(closes, period = 20, mult = 2) {
+      const mid = calcSMA(closes, period);
+      const up = new Array(closes.length).fill(null);
+      const dn = new Array(closes.length).fill(null);
+      for (let i = period - 1; i < closes.length; i++) {
+        let sq = 0;
+        for (let j = i - period + 1; j <= i; j++) {
+          const d = closes[j] - mid[i];
+          sq += d * d;
+        }
+        const sd = Math.sqrt(sq / period);
+        up[i] = mid[i] + mult * sd;
+        dn[i] = mid[i] - mult * sd;
+      }
+      return { mid, up, dn };
+    }
+
+    function llv(arr, idx, period) {
+      let m = Infinity;
+      const start = Math.max(0, idx - period + 1);
+      for (let j = start; j <= idx; j++) if (arr[j] < m) m = arr[j];
+      return m;
+    }
+
+    function hhv(arr, idx, period) {
+      let m = -Infinity;
+      const start = Math.max(0, idx - period + 1);
+      for (let j = start; j <= idx; j++) if (arr[j] > m) m = arr[j];
+      return m;
+    }
+
+    function filterSignals(raw, n) {
+      const out = new Array(raw.length).fill(false);
+      let cooldown = 0;
+      for (let i = 0; i < raw.length; i++) {
+        if (cooldown > 0) {
+          cooldown--;
+        } else if (raw[i]) {
+          out[i] = true;
+          cooldown = n;
+        }
+      }
+      return out;
+    }
+
+    function computeIndicator(bars, mode) {
+      const n = bars.length;
+      const ap = bars.map(b => (b.h + b.l + b.c) / 3);
+      const closes = bars.map(b => b.c);
+      const highs = bars.map(b => b.h);
+      const lows = bars.map(b => b.l);
+
+      const n1 = mode === 1 ? 10 : 9;
+      const n2 = mode === 1 ? 14 : 9;
+      const scale = mode === 1 ? 1.38 : 1.28;
+
+      const esa = calcEMA(ap, n1);
+      const absDiff = ap.map((v, i) => Math.abs(v - esa[i]));
+      const d = calcEMA(absDiff, n1);
+      const ciClip = ap.map((v, i) => {
+        const ci = d[i] === 0 ? 0 : (v - esa[i]) / (0.015 * d[i]);
+        return Math.max(-220, Math.min(220, ci));
+      });
+      const radar = calcEMA(ciClip, n2).map(v => v * scale);
+
+      const botSpRaw = new Array(n).fill(false);
+      const topSpRaw = new Array(n).fill(false);
+      const botDivArr = new Array(n).fill(false);
+      const topDivArr = new Array(n).fill(false);
+      const turnUpArr = new Array(n).fill(false);
+      const turnDnArr = new Array(n).fill(false);
+
+      for (let i = 2; i < n; i++) {
+        const turnUp = radar[i] > radar[i - 1] && radar[i - 1] <= radar[i - 2];
+        const turnDn = radar[i] < radar[i - 1] && radar[i - 1] >= radar[i - 2];
+        turnUpArr[i] = turnUp;
+        turnDnArr[i] = turnDn;
+
+        const botDiv = llv(lows, i, 3) <= llv(lows, i, 20) && radar[i - 1] > llv(radar, i, 20) + 5 && radar[i - 1] < -75;
+        const topDiv = hhv(highs, i, 3) >= hhv(highs, i, 20) && radar[i - 1] < hhv(radar, i, 20) - 5 && radar[i - 1] > 65;
+        botDivArr[i] = botDiv;
+        topDivArr[i] = topDiv;
+
+        botSpRaw[i] = turnUp && ((radar[i - 1] < -104 && bars[i].c > bars[i].o) || (radar[i - 1] < -92 && botDiv));
+        topSpRaw[i] = turnDn && ((radar[i - 1] > 105 && bars[i].c < bars[i].o) || (radar[i - 1] > 85 && topDiv));
+      }
+
+      const botSp = filterSignals(botSpRaw, 6);
+      const topSp = filterSignals(topSpRaw, 6);
+
+      const botARaw = new Array(n).fill(false);
+      const topARaw = new Array(n).fill(false);
+      for (let i = 2; i < n; i++) {
+        let spCntB = 0, spCntT = 0;
+        for (let j = Math.max(0, i - 5); j <= i; j++) {
+          if (botSp[j]) spCntB++;
+          if (topSp[j]) spCntT++;
+        }
+        botARaw[i] = (turnUpArr[i] && radar[i - 1] < -92) && spCntB === 0;
+        topARaw[i] = ((turnDnArr[i] && radar[i - 1] > 85) || (turnDnArr[i] && topDivArr[i])) && spCntT === 0;
+      }
+
+      const botA = filterSignals(botARaw, 5);
+      const topA = filterSignals(topARaw, 5);
+
+      return {
+        radar,
+        botSp,
+        botA,
+        topSp,
+        topA,
+        ema21: calcEMA(closes, 21),
+        ema50: calcEMA(closes, 50),
+        boll: calcBOLL(closes, 20, 2)
+      };
+    }
+
+    /* =====================================================================
+       3. REALISTIC SEEDED MARKET SCENARIOS
+       ===================================================================== */
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0; a = a + 0x6D2B79F5 | 0;
+        let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    function buildBarsFromPath(targets, seed, baseVol = 1.6, volScale = 1000) {
+      const rand = mulberry32(seed);
+      const bars = [];
+      let prevC = targets[0];
+      for (let i = 0; i < targets.length; i++) {
+        const nextBase = targets[i];
+        const noise = (rand() - 0.5) * baseVol;
+        const o = prevC + (rand() - 0.5) * baseVol * 0.35;
+        const c = Math.max(10, nextBase + noise);
+        const bodyHi = Math.max(o, c);
+        const bodyLo = Math.min(o, c);
+        const h = bodyHi + rand() * baseVol * 0.75;
+        const l = Math.max(8, bodyLo - rand() * baseVol * 0.75);
+        const moveMag = Math.abs(c - o) / Math.max(0.5, baseVol);
+        const v = Math.round(volScale * (0.65 + moveMag * 0.85 + rand() * 0.5));
+        bars.push({ idx: i + 1, o, h, l, c, v });
+        prevC = c;
+      }
+      return bars;
+    }
+
+    function makeScenario(key) {
+      const N = 110;
+      const path = [];
+      if (key === 'bull') {
+        let p = 52;
+        for (let i = 0; i < N; i++) {
+          if (i < 12) p += 0.1 * Math.sin(i);
+          else if (i < 24) p += 1.05;
+          else if (i < 39) p -= 1.85 + (i - 24) * 0.24; // brisk pullback 1 -> deep oversold
+          else if (i < 44) p += 3.8;                     // strong green reversal -> ★S+
+          else if (i < 67) p += 1.6;                     // uptrend wave
+          else if (i < 82) p -= 1.95 + (i - 67) * 0.26;  // brisk pullback 2 -> ★S+
+          else if (i < 87) p += 4.0;                     // strong green reversal
+          else p += 1.45;
+          path.push(p);
+        }
+        return {
+          title: '情境 1：牛市波段回調（黃金買點示範）',
+          note: '<strong>教學重點：</strong>主圖 <strong>EMA21 &gt; EMA50</strong> 呈多頭排列時，價格每次深度回踩均線且副圖亮出底部 <strong style="color:var(--gold)">★S+</strong> 或 <strong style="color:var(--cyan)">A</strong>，就是風險回報比極佳的順勢上車位；而上升途中出現頂部訊號時，只宜分批減倉、絕不逆勢做空。',
+          bars: buildBarsFromPath(path, 105, 0.7, 1800)
+        };
+      }
+      if (key === 'top') {
+        let p = 68;
+        for (let i = 0; i < N; i++) {
+          if (i < 14) p += 0.2 * Math.sin(i * 0.5);
+          else if (i < 38) p += 0.9;
+          else if (i < 48) p -= 0.7;
+          else if (i < 60) p += 2.2 + (i - 48) * 0.35;  // accelerating blow-off -> yellow >= 110
+          else if (i < 67) p -= 3.8;                     // sharp bearish reversal -> ★S+
+          else if (i < 75) p += 3.1;                     // lower-radar retest -> divergence
+          else p -= 2.3;                                 // major selloff
+          path.push(p);
+        }
+        return {
+          title: '情境 2：黃尖過熱＋頂背離大頂逃生（類似 RKLB / INTC 實戰）',
+          note: '<strong>教學重點：</strong>留意中後段曲線衝破 <strong style="color:var(--gold)">+110 頂尖轉黃</strong>，並隨即收陰反轉亮出頂部 <strong style="color:var(--gold)">★S+</strong>（配金色垂直光束），其後二次反抽動能明顯轉弱形成頂背離。見到「黃尖＋頂部 ★S+」必須果斷鎖利避開大跌浪。',
+          bars: buildBarsFromPath(path, 212, 0.75, 2400)
+        };
+      }
+      if (key === 'crash') {
+        let p = 155;
+        for (let i = 0; i < N; i++) {
+          if (i < 10) p += 0.15 * Math.sin(i);
+          else if (i < 30) p -= 1.2 + (i - 10) * 0.11;
+          else if (i < 34) p += 2.6; // dead cat 1
+          else if (i < 55) p -= 1.25 + (i - 34) * 0.10;
+          else if (i < 59) p += 2.5; // dead cat 2
+          else if (i < 80) p -= 1.25 + (i - 59) * 0.10;
+          else if (i < 84) p += 2.5; // dead cat 3
+          else if (i < 97) p -= 1.6;
+          else p += 1.8;
+          path.push(p);
+        }
+        return {
+          title: '情境 3：單邊暴跌陷阱（盲點 1 實戰示範：切忌接飛刀！）',
+          note: '<strong>避坑重點：</strong>請留意中段主圖 <strong>EMA21 &lt; EMA50 明顯向下發散</strong>！在單邊暴跌市入面，雷達即使有 6 根冷卻，每次死貓彈仍會再出底部 <strong style="color:var(--cyan)">A</strong> 或 <strong style="color:var(--gold)">★S+</strong>。如果唔睇均線方向盲目抄底，就會連續接飛刀！',
+          bars: buildBarsFromPath(path, 315, 0.9, 2200)
+        };
+      }
+      // chop: Tight sideways low-volatility box (blind spot #2)
+      for (let i = 0; i < N; i++) {
+        const p = 86 + Math.sin(i * (2 * Math.PI / 46)) * 1.85;
+        path.push(p);
+      }
+      return {
+        title: '情境 4：窄幅橫盤磨盤（盲點 2 實戰示範：空間過濾重要性）',
+        note: '<strong>避坑重點：</strong>請點擊開啟上方的 <strong>BOLL (20,2)</strong>！當價格長期處於 ±2% 的窄幅橫盤、布林帶明顯收口走平時，雷達因局部波動歸一化仍會擺動到極值出 <strong style="color:var(--cyan)">A</strong>／<strong style="color:var(--magenta)">A</strong>。此時毫無利潤空間，應直接觀望。',
+        bars: buildBarsFromPath(path, 421, 0.18, 700)
+      };
+    }
+
+    /* =====================================================================
+       4. CANVAS RENDERER WITH CROSSHAIR & REPLAY
+       ===================================================================== */
+    const state = {
+      mode: 1,
+      scenarioKey: 'bull',
+      scenario: null,
+      ind: null,
+      layers: { ema: true, boll: false, vol: true },
+      visibleCount: 110,
+      hoverIdx: -1,
+      playing: false,
+      playTimer: null
+    };
+
+    const canvas = document.getElementById('radarCanvas');
+    const ctx = canvas.getContext('2d');
+    const replaySlider = document.getElementById('replaySlider');
+    const replayLabel = document.getElementById('replayLabel');
+    const playBtn = document.getElementById('playBtn');
+    const scenarioNote = document.getElementById('scenarioNote');
+
+    function loadScenario(key) {
+      stopReplay();
+      state.scenarioKey = key;
+      state.scenario = makeScenario(key);
+      state.ind = computeIndicator(state.scenario.bars, state.mode);
+      state.visibleCount = state.scenario.bars.length;
+      state.hoverIdx = -1;
+      replaySlider.max = state.scenario.bars.length;
+      replaySlider.value = state.visibleCount;
+      replayLabel.textContent = `顯示 ${state.visibleCount} / ${state.scenario.bars.length} 根 K 線`;
+      scenarioNote.innerHTML = state.scenario.note;
+      updateHUD(state.visibleCount - 1);
+      drawChart();
+    }
+
+    function setMode(m) {
+      state.mode = m;
+      document.getElementById('btnMode1').classList.toggle('active', m === 1);
+      document.getElementById('btnMode2').classList.toggle('active', m === 2);
+      state.ind = computeIndicator(state.scenario.bars, state.mode);
+      updateHUD(state.hoverIdx >= 0 ? state.hoverIdx : state.visibleCount - 1);
+      drawChart();
+    }
+
+    function updateHUD(idx) {
+      const bars = state.scenario.bars;
+      const i = Math.max(0, Math.min(idx, state.visibleCount - 1));
+      const b = bars[i];
+      const rv = state.ind.radar[i];
+      const prevR = i > 0 ? state.ind.radar[i - 1] : rv;
+      const isUp = rv >= prevR;
+      const isHot = rv >= 110;
+
+      document.getElementById('hudBar').textContent = `#${b.idx} (${state.mode === 1 ? 'M=1' : 'M=2'})`;
+      document.getElementById('hudO').textContent = b.o.toFixed(2);
+      document.getElementById('hudH').textContent = b.h.toFixed(2);
+      document.getElementById('hudL').textContent = b.l.toFixed(2);
+      const cEl = document.getElementById('hudC');
+      cEl.textContent = b.c.toFixed(2);
+      cEl.style.color = b.c >= b.o ? 'var(--bull)' : 'var(--bear)';
+
+      const rEl = document.getElementById('hudRadar');
+      rEl.textContent = rv.toFixed(1);
+      rEl.style.color = isHot ? 'var(--gold)' : (isUp ? 'var(--cyan)' : 'var(--magenta)');
+
+      const stEl = document.getElementById('hudState');
+      if (isHot) { stEl.textContent = '黃尖過熱 (≥110)'; stEl.style.color = 'var(--gold)'; }
+      else if (isUp) { stEl.textContent = '青線上升'; stEl.style.color = 'var(--cyan)'; }
+      else { stEl.textContent = '桃紅下降'; stEl.style.color = 'var(--magenta)'; }
+
+      const sigEl = document.getElementById('hudSig');
+      if (state.ind.botSp[i]) { sigEl.textContent = '底部 ★S+ 共振'; sigEl.style.color = 'var(--gold)'; }
+      else if (state.ind.topSp[i]) { sigEl.textContent = '頂部 ★S+ 共振'; sigEl.style.color = 'var(--gold)'; }
+      else if (state.ind.botA[i]) { sigEl.textContent = '底部 A 預警'; sigEl.style.color = 'var(--cyan)'; }
+      else if (state.ind.topA[i]) { sigEl.textContent = '頂部 A 預警'; sigEl.style.color = 'var(--magenta)'; }
+      else { sigEl.textContent = '無新訊號'; sigEl.style.color = 'var(--muted)'; }
+    }
+
+    function getColors() {
+      const light = htmlEl.classList.contains('light');
+      return {
+        bg: light ? '#f8fafc' : '#090d13',
+        grid: light ? 'rgba(15,23,42,0.08)' : 'rgba(226,232,240,0.07)',
+        divider: light ? 'rgba(15,23,42,0.22)' : 'rgba(226,232,240,0.18)',
+        text: light ? '#475569' : '#94a3b8',
+        bull: light ? '#059669' : '#00c878',
+        bear: light ? '#dc2626' : '#f43f5e',
+        cyan: light ? '#0284c7' : '#00e5ff',
+        magenta: light ? '#db2777' : '#f43f8e',
+        gold: light ? '#b45309' : '#fbbf24',
+        white: light ? '#64748b' : '#cbd5e1',
+        ema21: '#f59e0b',
+        ema50: '#8b5cf6',
+        boll: light ? 'rgba(2,132,199,0.45)' : 'rgba(56,189,248,0.45)',
+        bollFill: light ? 'rgba(2,132,199,0.06)' : 'rgba(56,189,248,0.06)',
+        crosshair: light ? 'rgba(15,23,42,0.35)' : 'rgba(226,232,240,0.35)'
+      };
+    }
+
+    function drawChart() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const W = rect.width;
+      const H = rect.height;
+      const C = getColors();
+      const bars = state.scenario.bars;
+      const ind = state.ind;
+      const vis = state.visibleCount;
+      const total = bars.length;
+
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const padL = 12, padR = 58, padT = 16, padB = 22;
+      const plotW = W - padL - padR;
+      const priceH = Math.round((H - padT - padB) * 0.58);
+      const gapH = 16;
+      const subTop = padT + priceH + gapH;
+      const subH = H - subTop - padB;
+
+      // Price scale across visible bars
+      let pMin = Infinity, pMax = -Infinity, vMax = 1;
+      for (let i = 0; i < vis; i++) {
+        if (bars[i].l < pMin) pMin = bars[i].l;
+        if (bars[i].h > pMax) pMax = bars[i].h;
+        if (bars[i].v > vMax) vMax = bars[i].v;
+        if (state.layers.boll && ind.boll.up[i] !== null) {
+          if (ind.boll.up[i] > pMax) pMax = ind.boll.up[i];
+          if (ind.boll.dn[i] < pMin) pMin = ind.boll.dn[i];
+        }
+      }
+      const pSpan = Math.max(1, pMax - pMin);
+      pMin -= pSpan * 0.08;
+      pMax += pSpan * 0.08;
+
+      const xOf = i => padL + ((i + 0.5) / total) * plotW;
+      const yPrice = p => padT + ((pMax - p) / (pMax - pMin)) * priceH;
+
+      // Sub-pane fixed scale [-145, +145]
+      const rMin = -145, rMax = 145;
+      const yRadar = v => subTop + ((rMax - v) / (rMax - rMin)) * subH;
+
+      // Grid lines (top pane)
+      ctx.strokeStyle = C.grid;
+      ctx.lineWidth = 1;
+      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.fillStyle = C.text;
+      ctx.textAlign = 'left';
+      for (let g = 0; g <= 4; g++) {
+        const py = padT + (g / 4) * priceH;
+        const pVal = pMax - (g / 4) * (pMax - pMin);
+        ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(W - padR, py); ctx.stroke();
+        ctx.fillText(pVal.toFixed(1), W - padR + 6, py + 4);
+      }
+
+      // Pane divider
+      ctx.strokeStyle = C.divider;
+      ctx.beginPath(); ctx.moveTo(0, subTop - gapH / 2); ctx.lineTo(W, subTop - gapH / 2); ctx.stroke();
+
+      // Volume bars (subtle bottom of top pane)
+      const stepW = plotW / total;
+      const candleW = Math.max(2, Math.min(9, stepW * 0.68));
+      if (state.layers.vol) {
+        const volMaxH = priceH * 0.22;
+        for (let i = 0; i < vis; i++) {
+          const vh = (bars[i].v / vMax) * volMaxH;
+          const x = xOf(i);
+          ctx.fillStyle = bars[i].c >= bars[i].o
+            ? (htmlEl.classList.contains('light') ? 'rgba(5,150,105,0.22)' : 'rgba(0,200,120,0.20)')
+            : (htmlEl.classList.contains('light') ? 'rgba(220,38,38,0.20)' : 'rgba(244,63,94,0.20)');
+          ctx.fillRect(x - candleW / 2, padT + priceH - vh, candleW, vh);
+        }
+      }
+
+      // BOLL overlay
+      if (state.layers.boll) {
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i < vis; i++) {
+          if (ind.boll.up[i] === null) continue;
+          const x = xOf(i), y = yPrice(ind.boll.up[i]);
+          if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+        }
+        for (let i = vis - 1; i >= 0; i--) {
+          if (ind.boll.dn[i] === null) continue;
+          ctx.lineTo(xOf(i), yPrice(ind.boll.dn[i]));
+        }
+        ctx.closePath();
+        ctx.fillStyle = C.bollFill;
+        ctx.fill();
+
+        [ind.boll.up, ind.boll.mid, ind.boll.dn].forEach((arr, idx) => {
+          ctx.beginPath();
+          ctx.strokeStyle = C.boll;
+          ctx.setLineDash(idx === 1 ? [4, 4] : []);
+          ctx.lineWidth = 1.2;
+          let st = false;
+          for (let i = 0; i < vis; i++) {
+            if (arr[i] === null) continue;
+            const x = xOf(i), y = yPrice(arr[i]);
+            if (!st) { ctx.moveTo(x, y); st = true; } else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+        });
+      }
+
+      // Candlesticks
+      for (let i = 0; i < vis; i++) {
+        const b = bars[i];
+        const x = xOf(i);
+        const isBull = b.c >= b.o;
+        ctx.strokeStyle = isBull ? C.bull : C.bear;
+        ctx.fillStyle = isBull ? C.bull : C.bear;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x, yPrice(b.h));
+        ctx.lineTo(x, yPrice(b.l));
+        ctx.stroke();
+
+        const yTop = yPrice(Math.max(b.o, b.c));
+        const yBot = yPrice(Math.min(b.o, b.c));
+        const bh = Math.max(1.5, yBot - yTop);
+        ctx.fillRect(x - candleW / 2, yTop, candleW, bh);
+      }
+
+      // EMA 21 / 50 overlay
+      if (state.layers.ema) {
+        [{ arr: ind.ema21, col: C.ema21 }, { arr: ind.ema50, col: C.ema50 }].forEach(line => {
+          ctx.beginPath();
+          ctx.strokeStyle = line.col;
+          ctx.lineWidth = 1.5;
+          for (let i = 0; i < vis; i++) {
+            const x = xOf(i), y = yPrice(line.arr[i]);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        });
+      }
+
+      // Top pane mini legend
+      ctx.font = '11px PingFang HK, sans-serif';
+      ctx.fillStyle = C.text;
+      let lx = padL + 4;
+      ctx.fillText(state.scenario.title, lx, padT + 11);
+      if (state.layers.ema) {
+        ctx.fillStyle = C.ema21; ctx.fillText('— EMA21', padL + 4, padT + 27);
+        ctx.fillStyle = C.ema50; ctx.fillText('— EMA50', padL + 66, padT + 27);
+      }
+      if (state.layers.boll) {
+        ctx.fillStyle = C.cyan; ctx.fillText('— BOLL(20,2)', padL + 130, padT + 27);
+      }
+
+      // ================= SUB-PANE: WAVETREND 頂底雷達 =================
+      // Asymmetric reference lines (+85 solid magenta, 0 / -100 / -115 dashed gray)
+      const refs = [
+        { val: 85, col: C.magenta, dash: [], label: '+85' },
+        { val: 0, col: C.divider, dash: [4, 4], label: '0' },
+        { val: -100, col: C.text, dash: [4, 4], label: '-100' },
+        { val: -115, col: C.text, dash: [3, 4], label: '-115' }
+      ];
+      ctx.font = '11px JetBrains Mono, monospace';
+      refs.forEach(r => {
+        const y = yRadar(r.val);
+        ctx.save();
+        ctx.strokeStyle = r.col;
+        ctx.globalAlpha = r.val === 85 ? 0.78 : 0.55;
+        ctx.setLineDash(r.dash);
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = r.val === 85 ? C.magenta : C.text;
+        ctx.fillText(r.label, W - padR + 6, y + 4);
+      });
+
+      // S+ Vertical Golden Beams (STICKLINE)
+      for (let i = 0; i < vis; i++) {
+        if (ind.botSp[i]) {
+          const x = xOf(i);
+          ctx.save();
+          ctx.strokeStyle = C.gold;
+          ctx.globalAlpha = 0.65;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(x, yRadar(ind.radar[i])); ctx.lineTo(x, yRadar(85)); ctx.stroke();
+          ctx.restore();
+        }
+        if (ind.topSp[i]) {
+          const x = xOf(i);
+          ctx.save();
+          ctx.strokeStyle = C.gold;
+          ctx.globalAlpha = 0.65;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(x, yRadar(ind.radar[i])); ctx.lineTo(x, yRadar(-100)); ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Base thin white line
+      ctx.beginPath();
+      ctx.strokeStyle = C.white;
+      ctx.lineWidth = 1;
+      for (let i = 0; i < vis; i++) {
+        const x = xOf(i), y = yRadar(ind.radar[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Colored trend segments (Cyan Up / Magenta Down / Yellow Hot >= 110)
+      for (let i = 1; i < vis; i++) {
+        const x0 = xOf(i - 1), y0 = yRadar(ind.radar[i - 1]);
+        const x1 = xOf(i), y1 = yRadar(ind.radar[i]);
+        const isUp = ind.radar[i] >= ind.radar[i - 1];
+        const isHot = ind.radar[i] >= 110;
+        ctx.beginPath();
+        ctx.strokeStyle = isHot ? C.gold : (isUp ? C.cyan : C.magenta);
+        ctx.lineWidth = 2.4;
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+      }
+
+      // Signal Markers (A & ★S+)
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 11px PingFang HK, JetBrains Mono, sans-serif';
+      for (let i = 0; i < vis; i++) {
+        const x = xOf(i);
+        const y = yRadar(ind.radar[i]);
+        if (ind.botSp[i]) {
+          ctx.fillStyle = C.gold;
+          ctx.fillText('★S+', x, Math.min(subTop + subH - 2, y + 18));
+        } else if (ind.botA[i]) {
+          ctx.fillStyle = C.cyan;
+          ctx.fillText('A', x, Math.min(subTop + subH - 2, y + 15));
+        }
+        if (ind.topSp[i]) {
+          ctx.fillStyle = C.gold;
+          ctx.fillText('★S+', x, Math.max(subTop + 12, y - 10));
+        } else if (ind.topA[i]) {
+          ctx.fillStyle = C.magenta;
+          ctx.fillText('A', x, Math.max(subTop + 12, y - 9));
+        }
+      }
+
+      // Sub-pane label
+      ctx.textAlign = 'left';
+      ctx.font = '11px JetBrains Mono, sans-serif';
+      ctx.fillStyle = C.text;
+      ctx.fillText(`頂底雷達 WaveTrend · M=${state.mode} (${state.mode === 1 ? 'WT 10,14 波段' : 'WT 9,9 短線'})`, padL + 4, subTop + 12);
+
+      // Crosshair on hover
+      if (state.hoverIdx >= 0 && state.hoverIdx < vis) {
+        const hx = xOf(state.hoverIdx);
+        ctx.save();
+        ctx.strokeStyle = C.crosshair;
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, H - padB); ctx.stroke();
+        ctx.restore();
+
+        // Highlight dot on radar curve
+        const hy = yRadar(ind.radar[state.hoverIdx]);
+        ctx.beginPath();
+        ctx.arc(hx, hy, 4, 0, Math.PI * 2);
+        ctx.fillStyle = C.gold;
+        ctx.fill();
+      }
+    }
+
+    canvas.addEventListener('mousemove', e => {
+      const rect = canvas.getBoundingClientRect();
+      const padL = 12, padR = 58;
+      const plotW = rect.width - padL - padR;
+      const relX = e.clientX - rect.left - padL;
+      const idx = Math.floor((relX / plotW) * state.scenario.bars.length);
+      if (idx >= 0 && idx < state.visibleCount) {
+        state.hoverIdx = idx;
+        updateHUD(idx);
+        drawChart();
+      }
+    });
+    canvas.addEventListener('mouseleave', () => {
+      state.hoverIdx = -1;
+      updateHUD(state.visibleCount - 1);
+      drawChart();
+    });
+
+    // Mode buttons
+    document.getElementById('btnMode1').addEventListener('click', () => setMode(1));
+    document.getElementById('btnMode2').addEventListener('click', () => setMode(2));
+
+    // Scenario buttons
+    document.querySelectorAll('#scenarioBtns .ctrl-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#scenarioBtns .ctrl-btn').forEach(b => b.classList.remove('active-gold'));
+        btn.classList.add('active-gold');
+        loadScenario(btn.dataset.sc);
+      });
+    });
+
+    // Layer buttons
+    document.querySelectorAll('#layerBtns .ctrl-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.layer;
+        state.layers[key] = !state.layers[key];
+        btn.classList.toggle('active-bull', state.layers[key]);
+        drawChart();
+      });
+    });
+
+    // Replay controls
+    function stopReplay() {
+      state.playing = false;
+      if (state.playTimer) clearInterval(state.playTimer);
+      state.playTimer = null;
+      playBtn.textContent = '▶ 逐根重播';
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (state.playing) {
+        stopReplay();
+        return;
+      }
+      if (state.visibleCount >= state.scenario.bars.length) {
+        state.visibleCount = 25;
+      }
+      state.playing = true;
+      playBtn.textContent = '⏸ 暫停重播';
+      state.playTimer = setInterval(() => {
+        if (state.visibleCount >= state.scenario.bars.length) {
+          stopReplay();
+          return;
+        }
+        state.visibleCount++;
+        replaySlider.value = state.visibleCount;
+        replayLabel.textContent = `顯示 ${state.visibleCount} / ${state.scenario.bars.length} 根 K 線`;
+        updateHUD(state.visibleCount - 1);
+        drawChart();
+      }, 95);
+    });
+
+    document.getElementById('resetReplayBtn').addEventListener('click', () => {
+      stopReplay();
+      state.visibleCount = state.scenario.bars.length;
+      replaySlider.value = state.visibleCount;
+      replayLabel.textContent = `顯示 ${state.visibleCount} / ${state.scenario.bars.length} 根 K 線`;
+      updateHUD(state.visibleCount - 1);
+      drawChart();
+    });
+
+    replaySlider.addEventListener('input', () => {
+      stopReplay();
+      state.visibleCount = parseInt(replaySlider.value, 10);
+      replayLabel.textContent = `顯示 ${state.visibleCount} / ${state.scenario.bars.length} 根 K 線`;
+      updateHUD(state.visibleCount - 1);
+      drawChart();
+    });
+
+    window.addEventListener('resize', () => drawChart());
+
+    /* =====================================================================
+       5. PRE-TRADE CHECKLIST SCORER
+       ===================================================================== */
+    const checkInputs = document.querySelectorAll('#checklistItems input[type="checkbox"]');
+    function updateChecklistScore() {
+      let score = 0;
+      checkInputs.forEach(cb => {
+        cb.closest('.check-item').classList.toggle('checked', cb.checked);
+        if (cb.checked) score += parseInt(cb.dataset.pts, 10);
+      });
+      const valEl = document.getElementById('scoreVal');
+      const verdEl = document.getElementById('scoreVerdict');
+      const advEl = document.getElementById('scoreAdvice');
+      valEl.textContent = `${score} / 100`;
+
+      if (score >= 80) {
+        valEl.style.color = 'var(--bull)';
+        verdEl.textContent = '黃金共振｜可按計劃標準倉位入場';
+        advEl.textContent = '順勢、位置、動能與風控條件已齊全。按計劃執行，並在訊號前 1–2 根 K 線極值外設好硬止損。';
+      } else if (score >= 55) {
+        valEl.style.color = 'var(--gold)';
+        verdEl.textContent = '中等共振｜僅適合減半輕倉試單';
+        advEl.textContent = '仍缺少部分確認條件（如量能或結構位）。建議減倉試探，或等下一個更明確的共振機會。';
+      } else if (score > 0) {
+        valEl.style.color = 'var(--bear)';
+        verdEl.textContent = '共振不足｜禁止落單，保持觀望';
+        advEl.textContent = '典型逆勢接飛刀或橫盤雜訊區，勝率偏低。保留子彈等高分機會才是贏家習慣。';
+      } else {
+        valEl.style.color = 'var(--muted)';
+        verdEl.textContent = '尚未檢核 — 請勾選符合的盤面條件';
+        advEl.textContent = '實戰中寧願錯過無把握的訊號，也不要在逆勢、無支撐、未收盤的狀態下衝動入場。';
+      }
+    }
+    checkInputs.forEach(cb => cb.addEventListener('change', updateChecklistScore));
+    document.getElementById('resetCheckBtn').addEventListener('click', () => {
+      checkInputs.forEach(cb => cb.checked = false);
+      updateChecklistScore();
+    });
+
+    /* =====================================================================
+       6. FORMULA VARIANTS & ONE-CLICK COPY
+       ===================================================================== */
+    const BASE_FORMULA = `AP:=(H+L+C)/3;
+
+{--- M=1：日K / 4H / 1H 波段模式 WT(10, 14) ---}
+ESA_1:=EMA(AP,10);
+D_1:=EMA(ABS(AP-ESA_1),10);
+CI_1:=IF(D_1=0,0,(AP-ESA_1)/(0.015*D_1));
+CI_1_C:=MAX(-220,MIN(220,CI_1));
+RADAR_1:=EMA(CI_1_C,14)*1.38;
+
+{--- M=2：1m / 5m / 15m / 30m 分鐘K短線模式 WT(9, 9) ---}
+ESA_2:=EMA(AP,9);
+D_2:=EMA(ABS(AP-ESA_2),9);
+CI_2:=IF(D_2=0,0,(AP-ESA_2)/(0.015*D_2));
+CI_2_C:=MAX(-220,MIN(220,CI_2));
+RADAR_2:=EMA(CI_2_C,9)*1.28;
+
+{--- 主線與非對稱基準線 ---}
+RADAR:IF(M=1,RADAR_1,RADAR_2),COLORWHITE;
+TOP_85:85,COLORMAGENTA;
+ZERO_0:0,COLORGRAY,DOTLINE;
+BOT_100:-100,COLORGRAY,DOTLINE;
+BOT_115:-115,COLORGRAY,DOTLINE;
+
+{--- 趨勢變色：升＝青、跌＝桃紅、極度超買(>=110)頂尖轉黃 ---}
+UP_TREND:=RADAR>=REF(RADAR,1);
+DOWN_TREND:=RADAR<REF(RADAR,1);
+
+LINE_UP:IF(UP_TREND,RADAR,DRAWNULL),COLORCYAN,LINETHICK2;
+LINE_DN:IF(DOWN_TREND,RADAR,DRAWNULL),COLORMAGENTA,LINETHICK2;
+LINE_HOT:IF(RADAR>=110,RADAR,DRAWNULL),COLORYELLOW,LINETHICK2;
+
+{--- 拐頭確認與即時頂底背離 ---}
+TURN_UP:=RADAR>REF(RADAR,1) AND REF(RADAR,1)<=REF(RADAR,2);
+TURN_DN:=RADAR<REF(RADAR,1) AND REF(RADAR,1)>=REF(RADAR,2);
+
+BOT_DIV:=LLV(L,3)<=LLV(L,20) AND REF(RADAR,1)>LLV(RADAR,20)+5 AND REF(RADAR,1)<-75;
+TOP_DIV:=HHV(H,3)>=HHV(H,20) AND REF(RADAR,1)<HHV(RADAR,20)-5 AND REF(RADAR,1)>65;
+
+{--- 兩級分層訊號 + 6 根 K 線防重疊冷卻 ---}
+BOT_SP_RAW:=TURN_UP AND ((REF(RADAR,1)<-104 AND C>O) OR (REF(RADAR,1)<-92 AND BOT_DIV));
+BOT_SP:=FILTER(BOT_SP_RAW,6);
+BOT_A_RAW:=(TURN_UP AND REF(RADAR,1)<-92) AND COUNT(BOT_SP,6)=0;
+BOT_A:=FILTER(BOT_A_RAW,5);
+
+TOP_SP_RAW:=TURN_DN AND ((REF(RADAR,1)>105 AND C<O) OR (REF(RADAR,1)>85 AND TOP_DIV));
+TOP_SP:=FILTER(TOP_SP_RAW,6);
+TOP_A_RAW:=((TURN_DN AND REF(RADAR,1)>85) OR (TURN_DN AND TOP_DIV)) AND COUNT(TOP_SP,6)=0;
+TOP_A:=FILTER(TOP_A_RAW,5);
+
+{--- S+ 金色提示線與標籤 ---}
+STICKLINE(BOT_SP,RADAR,85,0,0),COLORYELLOW;
+STICKLINE(TOP_SP,RADAR,-100,0,0),COLORYELLOW;
+
+DRAWTEXT(BOT_SP,RADAR-18,'★S+'),COLORYELLOW;
+DRAWTEXT(BOT_A,RADAR-16,'A'),COLORCYAN;
+DRAWTEXT(TOP_SP,RADAR+18,'★S+'),COLORYELLOW;
+DRAWTEXT(TOP_A,RADAR+16,'A'),COLORMAGENTA;`;
+
+    const VARIANTS = {
+      m1: `M:=1; { 1=日K/4H/1H波段模式 ｜ 2=分鐘K短線模式 }\n\n` + BASE_FORMULA,
+      m2: `M:=2; { 1=日K/4H/1H波段模式 ｜ 2=分鐘K短線模式 }\n\n` + BASE_FORMULA,
+      param: `{ 請在富途編輯器頂部「參數」欄新增：M（最小1, 最大2, 默認1） }\n\n` + BASE_FORMULA
+    };
+
+    const formulaCodeEl = document.getElementById('formulaCode');
+    const copyCodeBtn = document.getElementById('copyCodeBtn');
+    let currentVariant = 'm1';
+
+    function renderVariant(v) {
+      currentVariant = v;
+      formulaCodeEl.textContent = VARIANTS[v];
+      document.querySelectorAll('#codeVariantBtns .ctrl-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.variant === v);
+      });
+    }
+    document.querySelectorAll('#codeVariantBtns .ctrl-btn').forEach(b => {
+      b.addEventListener('click', () => renderVariant(b.dataset.variant));
+    });
+    renderVariant('m1');
+
+    copyCodeBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(VARIANTS[currentVariant]);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = VARIANTS[currentVariant];
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      copyCodeBtn.textContent = '✅ 已複製到剪貼簿';
+      copyCodeBtn.classList.add('copied');
+      setTimeout(() => {
+        copyCodeBtn.textContent = '📋 一鍵複製公式';
+        copyCodeBtn.classList.remove('copied');
+      }, 2000);
+    });
+
+    // Init simulator
+    loadScenario('bull');
+  </script>
+</body>
+</html>
